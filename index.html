@@ -1,0 +1,1661 @@
+// ==================== DATA SCHEMA (MIRRORS LAMPIRAN 1, HAL. 254-259) ====================
+    const STORAGE_KEY = 'ebirthplan_v1_state';
+
+    const STEP_META = [
+      { id: 0, short: 'Identitas', label: 'Identitas & Pengkajian', icon: 'user-round' },
+      { id: 1, short: 'Rencana Utama', label: 'Rencana Utama & Dukungan', icon: 'hospital' },
+      { id: 2, short: 'Tas Persiapan', label: 'Checklist Tas Persiapan', icon: 'briefcase' },
+      { id: 3, short: 'Posisi & Nyeri', label: 'Suasana, Posisi & Nyeri', icon: 'music-2' },
+      { id: 4, short: 'Kelahiran', label: 'Kelahiran & Tali Pusat', icon: 'baby' },
+      { id: 5, short: 'Darurat', label: 'Kegawatdaruratan', icon: 'shield-alert' },
+      { id: 6, short: 'Postpartum', label: 'Postpartum & Menyusui', icon: 'moon-star' },
+    ];
+
+    const FORM_GROUPS = {
+      step2: [
+        {
+          id: 'tempatLahir',
+          title: 'Saya ingin melahirkan di:',
+          section: 'RENCANA PERSALINAN',
+          options: ['Rumah.', 'Puskesmas.', 'Praktik Mandiri Bidan (PMB).', 'Klinik Pratama.', 'Rumah Sakit.']
+        },
+        {
+          id: 'penolong',
+          title: 'Saya ingin bersalin ditolong oleh:',
+          options: ['Bidan.', 'Dokter.', 'Dokter Spesialis Kebidanan.'],
+          extras: [{ key: 'penolong_nama', label: 'Nama penolong (opsional)', placeholder: 'cth. Bd. Siti Rahmawati' }]
+        },
+        {
+          id: 'caraHubungi',
+          title: 'Saya ingin menghubungi penolong persalinan saya dengan cara:',
+          options: ['Menelpon.', 'Datang langsung ke tempat pelayanan kesehatan.', 'Meminta penolong persalinan datang ke rumah saya.']
+        },
+        {
+          id: 'transportasi',
+          title: 'Transportasi ke tempat persalinan:',
+          options: ['Jalan kaki.', 'Motor.', 'Angkutan umum.', 'Mobil pribadi.']
+        },
+        {
+          id: 'pendamping',
+          title: 'Selama persalinan, saya ingin didampingi oleh:',
+          section: 'Pendamping Persalinan',
+          options: ['Suami.', 'Keluarga.', 'Anak.', 'Teman.'],
+          extras: [{ key: 'pendamping_lain', label: 'Lain-lain (bila memilih)', placeholder: 'Sebutkan pendamping lainnya' }]
+        },
+        {
+          id: 'biaya',
+          title: 'Saya akan membayarkan biaya persalinan dengan cara:',
+          section: 'Biaya Persalinan',
+          options: [
+            'Tunai langsung setelah persalinan dari tabungan.',
+            'Dikumpulkan dari sebelum lahir dengan tabulin.',
+            'Dicicil (isi detail di bawah).',
+            'Menggunakan jaminan kesehatan nasional (BPJS).'
+          ],
+          extras: [
+            { key: 'biaya_bulan', label: 'Dicicil selama (bulan)', placeholder: 'cth. 6' },
+            { key: 'biaya_kali', label: 'Berapa kali pembayaran', placeholder: 'cth. 6' },
+            { key: 'biaya_jaminan', label: 'Sebagai jaminan', placeholder: 'Jika ada' },
+            { key: 'biaya_lain', label: 'Lain-lain (sebutkan)', placeholder: 'cth. Asuransi swasta' }
+          ]
+        },
+        {
+          id: 'penjaga',
+          title: 'Yang menjaga keluarga saat saya melahirkan:',
+          section: 'Yang Menjaga Keluarga',
+          extrasTop: [{ key: 'jumlah_anak', label: 'Jumlah anak (orang)', placeholder: 'cth. 1' }],
+          options: ['Suami.', 'Orang tua/mertua.', 'Saudara.', 'Teman.', 'Tetangga.'],
+          extras: [{ key: 'penjaga_lain', label: 'Lain-lain (sebutkan)', placeholder: 'Sebutkan jika ada' }]
+        }
+      ],
+      step3: [
+        {
+          id: 'bidanNaniDokumen',
+          title: 'Dokumen yang perlu disiapkan:',
+          section: 'Persiapan Persalinan & Pascasalin',
+          badgeColor: 'blush',
+          options: [
+            'Fotocopy KTP Suami Istri (1).',
+            'Fotocopy BPJS Kesehatan (1).',
+            'Fotocopy Buku Nikah (1).',
+            'Fotocopy Kartu Keluarga (1).',
+            'Matrai 10.000 (1).'
+          ]
+        },
+        {
+          id: 'tasIbu',
+          title: 'Untuk proses persalinan (Tas Ibu):',
+          badgeColor: 'blush',
+          options: [
+            'Baju kemeja / atasan kancing depan (1).',
+            'Kain / samping sarung (2).',
+            'Samping panjang (2).',
+            'Celana dalam (2).',
+            'Pembalut / pampers dewasa (3).',
+            'Pakaian ganti / baju ganti pulang (1).',
+            'Handuk pribadi.',
+            'Sabun & alat mandi.',
+            'Shampoo.',
+            'Sikat gigi.',
+            'Pasta gigi.',
+            'Kosmetik.',
+            'Parfum.'
+          ],
+          extras: [{ key: 'tasIbu_lain', label: 'Barang ibu lainnya', placeholder: 'Boleh ditambahkan jika ada yang kurang' }]
+        },
+        {
+          id: 'tasBayi',
+          title: 'Untuk keperluan bayi (Tas Bayi):',
+          badgeColor: 'sage',
+          options: [
+            'Baju bayi panjang & pendek (3).',
+            'Popok bayi / popok kain (5).',
+            'Bedong / pernel (5).',
+            'Selimut bayi.',
+            'Topi bayi.',
+            'Sarung tangan dan kaki bayi.',
+            'Handuk pribadi & waslap.',
+            'Tisu basah & kering.',
+            'Sabun bayi.',
+            'Shampoo bayi.',
+            'Minyak kayu putih/minyak telon.',
+            'Baby oil.',
+            'Sisir bayi.',
+            'Pampers.'
+          ],
+          extras: [{ key: 'tasBayi_lain', label: 'Barang bayi lainnya', placeholder: 'Boleh ditambahkan jika ada yang kurang' }]
+        }
+      ],
+      step4: [
+        {
+          id: 'fasilitas',
+          title: 'Selama persalinan, saya ingin:',
+          section: 'Fasilitas',
+          options: [
+            'Mendengarkan musik.',
+            'Lampu diredupkan.',
+            'Menggunakan pakaian sendiri/tidak menggunakan pakaian yang disediakan dari tempat bersalin.',
+            'Mengambil foto.',
+            'Mengambil video.'
+          ]
+        },
+        {
+          id: 'perizinan',
+          title: 'Selama di ruang bersalin, saya berharap:',
+          section: 'Perizinan dan Prosedur di Tempat Bersalin',
+          options: [
+            'Berada di ruang bersalin sejak pembukaan mulai aktif.',
+            'Ditemani pendamping sepanjang proses persalinan.',
+            'Hanya tim penolong persalinan & tamu pilihan saya yang boleh masuk (tanpa mahasiswa/residen/orang lain).',
+            'Boleh mendokumentasikan (kamera / HP).',
+            'Boleh makan dan minum jika lapar atau haus.',
+            'Boleh berjalan santai di sekitar ruang bersalin.'
+          ]
+        },
+        {
+          id: 'intervensi',
+          title: 'Saya ingin:',
+          section: 'Intervensi',
+          options: [
+            'Persalinan normal alami tanpa tindakan tambahan (kecuali diperlukan medis).',
+            'Tanpa obat perangsang/induksi sebelum persalinan (kecuali diperlukan medis).',
+            'Persalinan caesar jika saya tidak mampu menahan sakit.'
+          ]
+        },
+        {
+          id: 'alatTersedia',
+          title: 'Jika tersedia di tempat bersalin, saya ingin mencoba:',
+          section: 'Alat Persalinan',
+          options: [
+            'Tempat duduk tanpa sandaran.',
+            'Tempat duduk dengan sandaran.',
+            'Bak mandi (water birth).'
+          ]
+        },
+        {
+          id: 'alatBawa',
+          title: 'Perlengkapan pribadi yang ingin saya bawa sendiri:',
+          options: [
+            'Foto keluarga / pribadi.',
+            'Sprei sendiri.',
+            'Tempat duduk tanpa sandaran.',
+            'Tempat duduk dengan sandaran.',
+            'Bak mandi (water birth).'
+          ],
+          extras: [{ key: 'alatBawa_lain', label: 'Barang pribadi lainnya', placeholder: 'cth. Bantal sendiri / gym ball' }]
+        },
+        {
+          id: 'posisi',
+          title: 'Posisi melahirkan yang ingin saya coba:',
+          section: 'Posisi Persalinan',
+          options: [
+            'Setengah berbaring atau setengah duduk.',
+            'Jongkok.',
+            'Miring.',
+            'Berdiri.',
+            'Apa yang saya rasakan nyaman saat itu.'
+          ]
+        },
+        {
+          id: 'painRelief',
+          title: 'Cara meredakan rasa nyeri yang ingin saya coba:',
+          section: 'Pereda Nyeri',
+          options: [
+            'Akupresur (pijat titik tertentu).',
+            'Mandi.',
+            'Pengaturan pernafasan.',
+            'Kompres hangat atau dingin.',
+            'Hypnobirthing (relaksasi pikiran & napas).',
+            'Pijat lembut.',
+            'Obat-obatan.',
+            'Tidak perlu menawarkan pereda nyeri dulu; saya akan meminta bila butuh.'
+          ],
+          extras: [{ key: 'painRelief_lain', label: 'Lain-lain (sebutkan)', placeholder: 'cth. Aromaterapi lavender' }]
+        },
+        {
+          id: 'obatNyeri',
+          title: 'Jika diperlukan obat-obatan penghilang nyeri (atas indikasi medis), saya memilih:',
+          options: [
+            'Obat bius lokal (epidural / spinal).',
+            'Obat pereda nyeri (suntik / infus).'
+          ]
+        }
+      ],
+      step5: [
+        {
+          id: 'vaginalSelama',
+          title: 'Selama persalinan, saya ingin:',
+          section: 'Kelahiran Vaginal',
+          options: [
+            'Menggunakan kaca.',
+            'Memegang kepala bayi saat kepala crowning/kepala tampak di vagina.',
+            'Ruangan setenang mungkin.',
+            'Persalinan tanpa episiotomi.',
+            'Pendamping persalinan membantu mengeluarkan bayi (jika ia berani dan bersedia).'
+          ]
+        },
+        {
+          id: 'vaginalSetelah',
+          title: 'Setelah persalinan, saya memilih:',
+          options: [
+            'Inisiasi menyusu dini.',
+            'Memeluk bayi segera setelah lahir.',
+            'Tidak diberikan oksitosin untuk mengeluarkan plasenta.',
+            'Pemotongan tali pusat menunggu tali pusat berhenti berdenyut.',
+            'Rawat gabung dengan bayi saya.'
+          ]
+        },
+        {
+          id: 'darahTaliPusat',
+          title: 'Rencana untuk tali pusat bayi (untuk keperluan medis di masa depan, bila tersedia):',
+          section: 'Rencana Tali Pusat Bayi',
+          options: [
+            'Mendonasikan tali pusat ke fasilitas bank umum.',
+            'Menyimpan sendiri untuk keperluan keluarga.',
+            'Tidak ada rencana khusus.'
+          ]
+        }
+      ],
+      step6: [
+        {
+          id: 'keputusanUtama',
+          title: 'Apabila terjadi kegawatdaruratan, pembuat keputusan utama dalam keluarga:',
+          section: 'KEGAWATDARURATAN',
+          options: ['Suami.', 'Orang tua/mertua.', 'Anak.', 'Keluarga.'],
+          extras: [
+            { key: 'keputusanUtama_cara', label: 'Cara menghubunginya', placeholder: 'cth. Telepon / WhatsApp' },
+            { key: 'keputusanUtama_hp', label: 'No. HP', placeholder: '08xxxxxxxxxx' }
+          ]
+        },
+        {
+          id: 'keputusanCadangan',
+          title: 'Apabila pembuat keputusan utama tidak ada, pengambilan keputusan diserahkan kepada:',
+          options: ['Suami.', 'Orang tua/mertua.', 'Anak.', 'Keluarga.', 'Bidan atau penolong persalinan.'],
+          extras: [
+            { key: 'keputusanCadangan_lain', label: 'Lain-lain (sebutkan)', placeholder: 'Jika ada' },
+            { key: 'keputusanCadangan_cara', label: 'Cara menghubunginya', placeholder: 'cth. Telepon / WhatsApp' },
+            { key: 'keputusanCadangan_hp', label: 'No. HP', placeholder: '08xxxxxxxxxx' }
+          ]
+        },
+        {
+          id: 'rujukan',
+          title: 'Apabila harus dirujuk, maka saya memilih dirujuk ke:',
+          options: ['Rumah Bersalin, sebutkan namanya...', 'Rumah Sakit, sebutkan namanya...'],
+          extras: [
+            { key: 'rujukan_rb', label: 'Nama Rumah Bersalin', placeholder: 'Sebutkan nama jika dipilih' },
+            { key: 'rujukan_rs', label: 'Nama Rumah Sakit', placeholder: 'Sebutkan nama RS rujukan' }
+          ]
+        },
+        {
+          id: 'donor',
+          title: 'Apabila memerlukan darah, pendonor saya adalah:',
+          options: ['Suami.', 'Keluarga.', 'Anak.'],
+          extras: [
+            { key: 'donor_lain', label: 'Lain-lain (sebutkan)', placeholder: 'Nama / hubungan pendonor' },
+            { key: 'donor_hp', label: 'No. Telp Pendonor', placeholder: '08xxxxxxxxxx' }
+          ]
+        },
+        {
+          id: 'biayaDarurat',
+          title: 'Cara membayarkan biaya kegawatdaruratan dengan cara:',
+          options: [
+            'Tunai langsung dari tabungan.',
+            'Dikumpulkan dari sebelum lahir dengan tabulin.',
+            'Dicicil (isi detail di bawah).',
+            'Menggunakan jaminan kesehatan nasional (BPJS).'
+          ],
+          extras: [
+            { key: 'biayaDarurat_bulan', label: 'Dicicil selama (bulan)', placeholder: 'cth. 6' },
+            { key: 'biayaDarurat_kali', label: 'Berapa kali pembayaran', placeholder: 'cth. 6' },
+            { key: 'biayaDarurat_jaminan', label: 'Sebagai jaminan', placeholder: 'Jika ada' },
+            { key: 'biayaDarurat_lain', label: 'Lain-lain (sebutkan)', placeholder: 'cth. Asuransi swasta' }
+          ]
+        }
+      ],
+      step7: [
+        {
+          id: 'postpartum',
+          title: 'Setelah melahirkan saya memilih:',
+          section: 'POSTPARTUM',
+          options: [
+            'Setiap prosedur asuhan bayi baru lahir dengan sepengetahuan dan persetujuan saya.',
+            'Rawat gabung bersama bayi saya.',
+            'Dirawat dalam ruangan pribadi/terpisah dengan pasien lain.',
+            'Bayi saya dirawat gabung bersama saya 1 x 24 jam.',
+            'Bayi saya dirawat gabung bersama saya hanya ketika saya terjaga.',
+            'Bayi diberikan kepada saya hanya ketika akan menyusui saja.',
+            'Akan saya putuskan nanti, tergantung dari yang saya rasakan saat itu.'
+          ]
+        },
+        {
+          id: 'pemberianMakan',
+          title: 'Saya berencana:',
+          section: 'Pemberian Makan Bayi',
+          options: [
+            'Memberikan ASI eksklusif.',
+            'Mengkombinasikan ASI dengan susu formula.',
+            'Memberikan susu formula secara eksklusif.'
+          ]
+        }
+      ]
+    };
+
+    const AFFIRMATIONS = [
+      'Tubuhku kuat, lembut, dan tahu cara melahirkan bayiku dengan tenang.',
+      'Setiap kontraksi adalah pelukan yang membawaku lebih dekat pada si kecil.',
+      'Aku tidak sendirian — suami, keluarga, dan tenaga kesehatan siap mendampingiku.',
+      'Aku berhak merasa tenang, didengar, dan didukung sepanjang proses melahirkan.',
+      'Tarik napas pelan, hembuskan cemas — aku dan bayiku sedang bekerja sama dengan hebat.',
+      'Apa pun jalannya persalinanku nanti, aku tetap ibu yang luar biasa bagi bayiku.',
+      'Setiap detik yang berlalu adalah langkah manis menuju pertemuan pertamaku dengan si kecil.',
+      'Rasa nyaman itu milikku; aku boleh meminta bantuan atau istirahat kapan saja aku butuh.'
+    ];
+
+    const EDU_CARDS = [
+      {
+        id: 'tanda-awal',
+        cat: 'tanda',
+        icon: 'sparkles',
+        color: 'sage',
+        badge: 'Tanda Awal',
+        title: 'Kapan Tanda Si Kecil Sudah Siap Lahir?',
+        bullets: [
+          '<strong>Perut mulas makin teratur dan kuat</strong> — awalnya terasa seperti nyeri haid yang hilang timbul, lalu pelan-pelan makin sering dan lama (misalnya setiap 5 menit sekali selama 1 jam).',
+          '<strong>Keluar lendir bercampur sedikit darah</strong> — ini tanda wajar bahwa jalan lahir sedang mulai melunak dan membuka.',
+          '<strong>Keluar cairan ketuban</strong> — terasa seperti air bening yang merembes atau mengalir. Jika ini terjadi, segera kabari bidan atau dokter ya, Bu.'
+        ],
+        note: 'Kalau mulasnya sudah mulai terasa, coba catat jarak waktunya dengan tenang, tetap makan/minum ringan, dan pastikan tas persalinan sudah dekat pintu.',
+        source: 'Sumber: Kemenkes RI.'
+      },
+      {
+        id: 'tanda-bahaya',
+        cat: 'tanda',
+        icon: 'alert-triangle',
+        color: 'rose',
+        badge: 'Perlu Segera ke RS',
+        title: 'Tanda Bahaya yang Perlu Diwaspadai',
+        bullets: [
+          'Keluar darah banyak lewat jalan lahir.',
+          'Air ketuban berwarna kehijauan dan berbau tidak sedap.',
+          'Ibu merasa sangat gelisah atau nyeri yang luar biasa hebat.',
+          'Tenaga Ibu terasa habis dan tidak kuat mengejan.',
+          'Tali pusat atau tangan bayi terlihat keluar terlebih dahulu.',
+          'Ibu mengalami kejang.'
+        ],
+        note: 'Tidak perlu panik, Bu — bila salah satu tanda ini muncul, segera menuju rumah sakit atau beri tahu bidan agar Ibu dan bayi langsung mendapat penanganan terbaik.',
+        source: 'Sumber: Buku KIA Kemenkes RI.'
+      },
+      {
+        id: 'posisi',
+        cat: 'nyeri',
+        icon: 'accessibility',
+        color: 'sage',
+        badge: 'Posisi Melahirkan',
+        title: 'Pilihan Posisi Nyaman Saat Melahirkan',
+        bullets: [
+          '<strong>Berdiri atau jalan santai</strong> — membantu gaya tarik bumi mendorong bayi turun pelan-pelan ke panggul.',
+          '<strong>Jongkok</strong> — memberi ruang panggul lebih lebar (sekitar 20–30%) sehingga bayi lebih mudah keluar. Mintalah suami atau pendamping menopang bila Ibu merasa pegal.',
+          '<strong>Setengah duduk</strong> — posisi favorit banyak ibu karena nyaman dan memudahkan istirahat di antara rasa mulas.',
+          '<strong>Miring ke samping</strong> — cocok saat Ibu mulai lelah karena meringankan pegal punggung sekaligus menjaga aliran oksigen untuk si kecil.'
+        ],
+        note: 'Ibu bebas bergerak dan mencoba posisi yang paling nyaman di tubuh, selama kondisi Ibu dan bayi sehat. Ibu juga bisa langsung menonton videonya di bagian atas halaman ini.',
+        source: 'Sumber: WHO.'
+      },
+      {
+        id: 'nyeri',
+        cat: 'nyeri',
+        icon: 'heart-handshake',
+        color: 'blush',
+        badge: 'Pereda Nyeri',
+        title: 'Cara Membuat Rasa Mulas Lebih Nyaman',
+        bullets: [
+          '<strong>Sentuhan hangat &amp; pijatan lembut</strong> — pijatan di punggung bawah atau kompres hangat sangat membantu tubuh menjadi lebih rileks.',
+          '<strong>Napas tenang &amp; suasana damai</strong> — atur napas pelan, mandi air hangat, coba akupresur, musik favorit, atau <em>hypnobirthing</em>.',
+          '<strong>Bantuan obat pereda nyeri</strong> — bila Ibu merasa membutuhkannya (seperti anestesi lokal/epidural), jangan ragu berdiskusi dengan bidan atau dokter.'
+        ],
+        note: 'Tidak ada pilihan yang salah, Bu. Dengarkan tubuh Ibu sendiri dan sampaikan kapan saja bila Ibu ingin mencoba cara lain untuk lebih nyaman.',
+        source: 'Sumber: WHO.'
+      },
+      {
+        id: 'prosedur',
+        cat: 'pasca',
+        icon: 'stethoscope',
+        color: 'amber',
+        badge: 'Di Ruang Bersalin',
+        title: 'Hal-Hal yang Boleh Ibu Minta di Ruang Bersalin',
+        bullets: [
+          '<strong>Tetap boleh makan &amp; minum ringan</strong> — untuk kehamilan tanpa risiko, Ibu tetap boleh makan dan minum secukupnya supaya tenaga tetap terjaga.',
+          '<strong>Gunting jalan lahir (episiotomi) tidak rutin</strong> — biasanya hanya dilakukan jika benar-benar dibutuhkan demi keselamatan Ibu atau bayi.',
+          '<strong>Menjaga area jalan lahir tetap lentur</strong> — kompres hangat dan pijat lembut saat Ibu mulai mengejan membantu mengurangi risiko robekan.'
+        ],
+        note: 'Meminta suami atau orang tersayang selalu menemani di sisi Ibu bisa membuat perasaan jauh lebih hangat dan aman.',
+        source: 'Sumber: WHO.'
+      },
+      {
+        id: 'oksitosin',
+        cat: 'pasca',
+        icon: 'shield-check',
+        color: 'amber',
+        badge: 'Diskusi Bareng Bidan',
+        title: 'Suntikan Oksitosin & Tali Pusat Bayi',
+        bullets: [
+          '<strong>Suntikan oksitosin setelah bayi lahir</strong> — di formulir memang ada pilihan tidak diberikan oksitosin. Sebagai info ramah, suntikan ini biasanya diberikan untuk membantu rahim berkontraksi dengan baik sehingga mencegah perdarahan berlebih.',
+          '<strong>Rencana tali pusat bayi</strong> — Ibu bebas memilih mau didonasikan, disimpan sendiri, atau tidak keduanya sesuai rencana keluarga.'
+        ],
+        note: 'Yuk obrolkan santai pilihan ini dengan bidan atau dokter saat kontrol kehamilan agar Ibu merasa mantap dan tenang.',
+        source: 'Sumber: WHO.'
+      },
+      {
+        id: 'imd',
+        cat: 'pasca',
+        icon: 'baby',
+        color: 'blush',
+        badge: 'Jam Pertama Bersama',
+        title: 'Dekapan Pertama, Tali Pusat & Mandi Bayi',
+        bullets: [
+          '<strong>Dekapan kulit-ke-kulit &amp; IMD</strong> — bayi yang sehat langsung diletakkan di dada Ibu pada jam pertama agar tubuhnya tetap hangat (tidak kedinginan) dan belajar menyusu sendiri.',
+          '<strong>Menunda pemotongan tali pusat</strong> — menunggu setidaknya 1 menit setelah lahir membantu cadangan nutrisi dan zat besi bayi lebih optimal.',
+          '<strong>Menunda mandi pertama</strong> — sebaiknya tunggu hingga 24 jam setelah lahir (minimal 6 jam jika ada pertimbangan tradisi keluarga).'
+        ],
+        note: 'Inilah momen paling manis setelah perjuangan panjang Ibu — nikmati hangatnya pelukan pertama bersama si kecil.',
+        source: 'Sumber: WHO.'
+      },
+      {
+        id: 'asi',
+        cat: 'pasca',
+        icon: 'milk',
+        color: 'sage',
+        badge: 'Setelah Melahirkan',
+        title: 'Rawat Gabung & Rencana Pemberian Makan Bayi',
+        bullets: [
+          '<strong>Rawat gabung satu ruangan</strong> — si kecil selalu dekat di samping Ibu sehingga lebih mudah menyusu kapan saja ia mau dan ikatan batin makin erat.',
+          '<strong>ASI eksklusif 6 bulan</strong> — cukup berikan ASI saja sampai bayi berusia 6 bulan penuh agar tumbuh kembangnya optimal.',
+          '<strong>Opsi kombinasi atau susu formula</strong> — jika ada kondisi tertentu yang membuat Ibu perlu menyesuaikan, diskusikan pilihan paling nyaman bersama dokter anak atau konselor menyusui.'
+        ],
+        note: 'Setiap perjalanan menyusui itu unik. Jangan ragu meminta dukungan suami dan keluarga selama masa pemulihan ya, Bu.',
+        source: 'Sumber: Kemenkes RI & IDAI.'
+      }
+    ];
+
+    // ==================== STATE ====================
+    function createEmptyState() {
+      return {
+        currentView: 'home',
+        currentStep: 0,
+        fields: {},
+        checks: {}, // groupId -> array of option strings
+        affIndex: 0,
+        favAffs: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            currentView: 'home',
+            currentStep: typeof parsed.currentStep === 'number' ? parsed.currentStep : 0,
+            fields: parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : {},
+            checks: parsed.checks && typeof parsed.checks === 'object' ? parsed.checks : {},
+            affIndex: typeof parsed.affIndex === 'number' ? parsed.affIndex : 0,
+            favAffs: Array.isArray(parsed.favAffs) ? parsed.favAffs : [],
+            lastUpdated: parsed.lastUpdated || ''
+          };
+        }
+      } catch (e) {}
+      return createEmptyState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentStep: state.currentStep,
+          fields: state.fields,
+          checks: state.checks,
+          affIndex: state.affIndex,
+          favAffs: state.favAffs,
+          lastUpdated: new Date().toLocaleString('id-ID')
+        }));
+      } catch (e) {}
+      updateProgressUI();
+    }
+
+    function isChecked(groupId, option) {
+      return Array.isArray(state.checks[groupId]) && state.checks[groupId].includes(option);
+    }
+
+    function toggleCheck(groupId, option) {
+      if (!Array.isArray(state.checks[groupId])) state.checks[groupId] = [];
+      const idx = state.checks[groupId].indexOf(option);
+      if (idx >= 0) {
+        state.checks[groupId].splice(idx, 1);
+      } else {
+        state.checks[groupId].push(option);
+      }
+      saveState();
+      renderGroupCards();
+      renderStepperPills();
+      renderPrintSheet();
+    }
+
+    // ==================== TOAST ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      txt.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll('.view-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'view-' + viewName);
+      });
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-sage-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-cocoa-600', !active);
+        btn.classList.toggle('hover:bg-sage-50', !active);
+      });
+      if (viewName !== 'edu') stopBreathing();
+      if (viewName === 'preview') renderPrintSheet();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function goToStep(stepIdx) {
+      const clamped = Math.max(0, Math.min(STEP_META.length - 1, stepIdx));
+      state.currentStep = clamped;
+      document.querySelectorAll('.step-panel').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.step) === clamped);
+      });
+      const pct = Math.round(((clamped + 1) / STEP_META.length) * 100);
+      document.getElementById('step-progress-bar').style.width = pct + '%';
+      document.getElementById('step-indicator-label').textContent = `Tahap ${clamped + 1} dari ${STEP_META.length}: ${STEP_META[clamped].label}`;
+      document.getElementById('btn-prev-step').disabled = clamped === 0;
+      const nextLabel = document.getElementById('btn-next-label');
+      nextLabel.textContent = clamped === STEP_META.length - 1 ? 'Lihat PDF / Cetak' : 'Selanjutnya';
+
+      renderStepperPills();
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStepperPills() {
+      const container = document.getElementById('stepper-pills');
+      container.innerHTML = STEP_META.map(s => {
+        const active = s.id === state.currentStep;
+        const done = s.id < state.currentStep;
+        const cls = active
+          ? 'bg-sage-500 text-white shadow-sm'
+          : done
+            ? 'bg-sage-100 text-sage-700 hover:bg-sage-200/70'
+            : 'bg-cream text-cocoa-500 hover:bg-sage-50';
+        const stepGroups = s.id === 1 ? FORM_GROUPS.step2 : s.id === 2 ? FORM_GROUPS.step3 : s.id === 3 ? FORM_GROUPS.step4 : s.id === 4 ? FORM_GROUPS.step5 : s.id === 5 ? FORM_GROUPS.step6 : s.id === 6 ? FORM_GROUPS.step7 : [];
+        const checkedCount = stepGroups.reduce((sum, g) => sum + ((state.checks[g.id] || []).length), 0);
+        const countBadge = checkedCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white/25 text-white' : 'bg-blush-100 text-blush-500'}">${checkedCount}</span>` : '';
+        return `<button type="button" data-step-btn="${s.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${cls}">
+          <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${active ? 'bg-white/25' : done ? 'bg-sage-500 text-white' : 'bg-sand/80 text-cocoa-600'}">${done ? '✓' : s.id + 1}</span>
+          <span>${s.short}</span>
+          ${countBadge}
+        </button>`;
+      }).join('');
+      container.querySelectorAll('[data-step-btn]').forEach(btn => {
+        btn.addEventListener('click', () => goToStep(Number(btn.dataset.stepBtn)));
+      });
+    }
+
+    // ==================== RENDER CHECKBOX GROUPS ====================
+    function renderGroupList(containerId, groups) {
+      const root = document.getElementById(containerId);
+      if (!root) return;
+      root.innerHTML = groups.map(g => {
+        const sectionHeader = g.section
+          ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${g.badgeColor === 'blush' ? 'bg-blush-100 text-blush-500' : 'bg-sage-100 text-sage-700'} text-[11px] font-extrabold uppercase tracking-wider mb-2">${g.section}</div>`
+          : '';
+        const topExtras = (g.extrasTop || []).map(ex => `
+          <div class="max-w-xs mb-3">
+            <label class="block text-xs font-semibold text-cocoa-700 mb-1">${ex.label}</label>
+            <input type="text" data-field="${ex.key}" value="${escapeAttr(state.fields[ex.key] || '')}" class="form-input" placeholder="${escapeAttr(ex.placeholder)}" />
+          </div>
+        `).join('');
+
+        const optsHtml = g.options.map(opt => {
+          const checked = isChecked(g.id, opt);
+          return `<button type="button" data-group="${g.id}" data-opt="${escapeAttr(opt)}" class="choice-card ${checked ? 'selected' : ''} w-full text-left rounded-2xl border border-sand bg-white px-3.5 py-3 flex items-start gap-2.5">
+            <span class="check-box w-5 h-5 min-w-[20px] rounded-md border-2 border-sage-200 flex items-center justify-center mt-0.5 text-xs font-bold transition-colors">${checked ? '✓' : ''}</span>
+            <span class="text-xs sm:text-sm text-cocoa-700 leading-snug font-medium">${opt}</span>
+          </button>`;
+        }).join('');
+
+        const bottomExtras = (g.extras || []).length
+          ? `<div class="grid sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-sand/60">${g.extras.map(ex => `
+              <div>
+                <label class="block text-[11px] font-semibold text-cocoa-500 mb-1">${ex.label}</label>
+                <input type="text" data-field="${ex.key}" value="${escapeAttr(state.fields[ex.key] || '')}" class="form-input" placeholder="${escapeAttr(ex.placeholder)}" />
+              </div>
+            `).join('')}</div>`
+          : '';
+
+        const gridCols = g.options.length > 6 ? 'sm:grid-cols-2 lg:grid-cols-3' : g.options.length >= 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-1';
+
+        const quickAll = (g.id === 'tasIbu' || g.id === 'tasBayi' || g.options.length >= 5)
+          ? `<div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-check-all="${g.id}" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sage-50 border border-sand text-[10px] font-bold text-sage-600 transition-colors">Pilih Semua</button>
+              <button type="button" data-clear-all="${g.id}" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blush-50 border border-sand text-[10px] font-semibold text-cocoa-400 hover:text-blush-500 transition-colors">Hapus</button>
+            </div>`
+          : '';
+        return `<div class="rounded-2xl bg-cream/60 border border-sand/80 p-4 sm:p-5">
+          ${sectionHeader}
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-display font-bold text-sm sm:text-base text-cocoa-800">${g.title}</h3>
+            ${quickAll}
+          </div>
+          ${topExtras}
+          <div class="grid grid-cols-1 ${gridCols} gap-2.5">${optsHtml}</div>
+          ${bottomExtras}
+        </div>`;
+      }).join('');
+
+      root.querySelectorAll('[data-group]').forEach(btn => {
+        btn.addEventListener('click', () => toggleCheck(btn.dataset.group, btn.dataset.opt));
+      });
+      root.querySelectorAll('[data-check-all]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.checkAll;
+          const grp = groups.find(x => x.id === gid);
+          if (!grp) return;
+          state.checks[gid] = grp.options.filter(o => !o.startsWith('Lain-lain'));
+          saveState();
+          renderGroupCards();
+          renderStepperPills();
+          renderPrintSheet();
+          showToast('Semua pilihan dicentang!');
+        });
+      });
+      root.querySelectorAll('[data-clear-all]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.clearAll;
+          state.checks[gid] = [];
+          saveState();
+          renderGroupCards();
+          renderStepperPills();
+          renderPrintSheet();
+          showToast('Pilihan dikosongkan');
+        });
+      });
+      root.querySelectorAll('[data-field]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          state.fields[inp.dataset.field] = inp.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderGroupCards() {
+      renderGroupList('step-2-groups', FORM_GROUPS.step2);
+      renderGroupList('step-3-groups', FORM_GROUPS.step3);
+      renderGroupList('step-4-groups', FORM_GROUPS.step4);
+      renderGroupList('step-5-groups', FORM_GROUPS.step5);
+      renderGroupList('step-6-groups', FORM_GROUPS.step6);
+      renderGroupList('step-7-groups', FORM_GROUPS.step7);
+    }
+
+    function syncStaticInputs() {
+      document.querySelectorAll('#view-form [data-step="0"] [data-field]').forEach(inp => {
+        inp.value = state.fields[inp.dataset.field] || '';
+      });
+    }
+
+    function updateProgressUI() {
+      // Bag progress (exclude "Lain-lain, sebutkan..." from denominator so 12 ibu & 13 bayi core items)
+      const ibuCore = FORM_GROUPS.step3[1].options.filter(o => !o.startsWith('Lain-lain'));
+      const bayiCore = FORM_GROUPS.step3[2].options.filter(o => !o.startsWith('Lain-lain'));
+      const ibuDone = ibuCore.filter(o => isChecked('tasIbu', o)).length;
+      const bayiDone = bayiCore.filter(o => isChecked('tasBayi', o)).length;
+      const ibuPct = Math.round((ibuDone / ibuCore.length) * 100);
+      const bayiPct = Math.round((bayiDone / bayiCore.length) * 100);
+      const totalPct = Math.round(((ibuDone + bayiDone) / (ibuCore.length + bayiCore.length)) * 100);
+
+      const ibuPctEl = document.getElementById('bag-ibu-pct');
+      const bayiPctEl = document.getElementById('bag-bayi-pct');
+      if (ibuPctEl) ibuPctEl.textContent = `${ibuDone}/${ibuCore.length} (${ibuPct}%)`;
+      if (bayiPctEl) bayiPctEl.textContent = `${bayiDone}/${bayiCore.length} (${bayiPct}%)`;
+      const ibuBar = document.getElementById('bag-ibu-bar');
+      const bayiBar = document.getElementById('bag-bayi-bar');
+      if (ibuBar) ibuBar.style.width = ibuPct + '%';
+      if (bayiBar) bayiBar.style.width = bayiPct + '%';
+
+      const mini = document.getElementById('bag-mini-badge');
+      if (mini) mini.textContent = `Tas: ${totalPct}% siap`;
+
+      // Show home progress banner if any data filled
+      const totalChecks = Object.values(state.checks).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      const totalFields = Object.values(state.fields).filter(v => String(v || '').trim().length > 0).length;
+      const banner = document.getElementById('home-progress-banner');
+      if (banner) {
+        if (totalChecks > 0 || totalFields > 0) {
+          banner.classList.remove('hidden');
+          document.getElementById('home-progress-title').textContent = `Halo${state.fields.ibu_nama ? ', ' + state.fields.ibu_nama : ' Ibu'} — draf tersimpan otomatis`;
+          document.getElementById('home-progress-sub').textContent = `${totalChecks} pilihan dicentang • Kesiapan tas persiapan ${totalPct}%`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    // ==================== EDUKASI CARDS & MODAL ====================
+    let currentEduFilter = 'all';
+    function renderEduList() {
+      const root = document.getElementById('edu-list');
+      const filtered = currentEduFilter === 'all' ? EDU_CARDS : EDU_CARDS.filter(c => c.cat === currentEduFilter);
+      const colorMap = {
+        sage: { bg: 'bg-sage-100', text: 'text-sage-600', pill: 'bg-sage-50 text-sage-700' },
+        blush: { bg: 'bg-blush-100', text: 'text-blush-500', pill: 'bg-blush-50 text-blush-500' },
+        amber: { bg: 'bg-amber-100', text: 'text-amber-600', pill: 'bg-amber-50 text-amber-700' },
+        rose: { bg: 'bg-rose-100', text: 'text-rose-600', pill: 'bg-rose-50 text-rose-600' },
+      };
+
+      root.innerHTML = filtered.map((card, i) => {
+        const cm = colorMap[card.color] || colorMap.sage;
+        return `<article class="accordion-item ${i === 0 ? 'open' : ''} bg-white rounded-3xl border border-sand shadow-card overflow-hidden">
+          <button type="button" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-cream/60 transition-colors">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="w-11 h-11 rounded-2xl ${cm.bg} ${cm.text} flex items-center justify-center shrink-0">
+                <i data-lucide="${card.icon}" class="w-5 h-5"></i>
+              </span>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${cm.pill} mb-0.5">${card.badge}</span>
+                <h2 class="font-display font-extrabold text-sm sm:text-base text-cocoa-800 truncate">${card.title}</h2>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5 text-cocoa-400 shrink-0 transition-transform duration-300"></i>
+          </button>
+          <div class="accordion-content">
+            <div class="px-5 pb-5 pt-1 border-t border-sand/60 space-y-3">
+              <ul class="space-y-2 text-sm text-cocoa-600 leading-relaxed pt-2">
+                ${card.bullets.map(b => `<li class="flex items-start gap-2"><span class="text-sage-500 mt-1">•</span><span>${b}</span></li>`).join('')}
+              </ul>
+              <div class="rounded-2xl bg-cream border border-sand/80 px-4 py-3 text-xs text-cocoa-600">
+                <strong class="text-cocoa-800">Catatan:</strong> ${card.note}
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      root.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.closest('.accordion-item').classList.toggle('open');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openEduModal(eduId) {
+      const card = EDU_CARDS.find(c => c.id === eduId);
+      if (!card) return;
+      const badgeEl = document.getElementById('edu-modal-badge');
+      badgeEl.textContent = card.badge;
+      badgeEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+        card.color === 'rose' ? 'bg-rose-100 text-rose-600' :
+        card.color === 'blush' ? 'bg-blush-100 text-blush-500' :
+        card.color === 'amber' ? 'bg-amber-100 text-amber-700' : 'bg-sage-100 text-sage-700'
+      }`;
+      document.getElementById('edu-modal-title').textContent = card.title;
+      document.getElementById('edu-modal-body').innerHTML =
+        `<ul class="space-y-2">${card.bullets.map(b => `<li class="flex items-start gap-2"><span class="text-sage-500 font-bold">•</span><span>${b}</span></li>`).join('')}</ul>` +
+        `<div class="mt-3 rounded-2xl bg-cream border border-sand p-3 text-xs text-cocoa-600"><strong class="text-cocoa-800">Catatan:</strong> ${card.note}</div>`;
+      document.getElementById('edu-modal-source').textContent = '';
+      const modal = document.getElementById('edu-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEduModal() {
+      const modal = document.getElementById('edu-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== PRINTABLE FORM GENERATOR ====================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function pfVal(key, fallback = '') {
+      const v = String(state.fields[key] || '').trim();
+      return v ? escapeHtml(v) : (fallback || '&nbsp;');
+    }
+
+    function pfCheckList(groupId, options, cols = 2) {
+      const gridCls = cols === 3 ? 'pf-grid-3' : cols === 1 ? 'space-y-1' : 'pf-grid-2';
+      return `<div class="${gridCls}">${options.map(opt => {
+        const checked = isChecked(groupId, opt);
+        return `<div class="pf-check"><span class="pf-box ${checked ? 'checked' : ''}">${checked ? '✓' : ''}</span><span>${escapeHtml(opt)}</span></div>`;
+      }).join('')}</div>`;
+    }
+
+    function pfFieldRow(label, key) {
+      return `<div class="pf-field-row"><span class="pf-label">${label}</span><span>:</span><span class="pf-val">${pfVal(key)}</span></div>`;
+    }
+
+    function renderPrintSheet() {
+      const f = state.fields;
+      const html = `
+        <!-- Formal Form Header -->
+        <div style="border-bottom: 2.5px solid #5E8B7E; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #5E8B7E; text-transform: uppercase;">Asuhan Persalinan &amp; Bayi Baru Lahir</div>
+            <h2 style="font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 800; color: #2D4F45; margin: 2px 0 0 0; line-height: 1.15;">FORM RENCANA PERSALINAN (<em>BIRTH PLAN</em>)</h2>
+          </div>
+          <div style="background: #FDEEE9; border: 1px solid #F2D2C7; color: #8C4736; border-radius: 10px; padding: 6px 10px; text-align: right; font-size: 10px; font-weight: 600;">
+            <div>Petunjuk:</div>
+            <div>☑ sesuai keinginan Ibu</div>
+            <div>(boleh lebih dari satu)</div>
+          </div>
+        </div>
+
+        <!-- Pengkajian -->
+        <div class="pf-section">
+          <div class="pf-header">Data Pengkajian</div>
+          <div class="pf-body pf-grid-2">
+            <div>
+              ${pfFieldRow('Tempat pelayanan', 'tempatPelayanan')}
+              ${pfFieldRow('Hari / tgl pengisian', 'tanggalPengkajian')}
+              ${pfFieldRow('Pukul', 'pukulPengkajian')}
+            </div>
+            <div>
+              ${pfFieldRow('Bidan pendamping', 'bidanPengkaji')}
+              ${pfFieldRow('Yang merencanakan', 'yangMerencanakan')}
+              ${pfFieldRow('Pendamping', 'pendampingNama')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Identitas Ibu & Suami -->
+        <div class="pf-section">
+          <div class="pf-header pf-header-blush">Identitas Ibu &amp; Suami</div>
+          <div class="pf-body pf-grid-2" style="gap: 10px 20px;">
+            <div>
+              <div style="font-weight: 800; font-size: 11px; color: #8C4736; margin-bottom: 4px; text-transform: uppercase;">Identitas Ibu</div>
+              ${pfFieldRow('Nama Ibu', 'ibu_nama')}
+              ${pfFieldRow('Tanggal Lahir', 'ibu_tglLahir')}
+              ${pfFieldRow('Umur', 'ibu_umur')}
+              <div class="pf-field-row"><span class="pf-label">Suku / Agama</span><span>:</span><span class="pf-val">${pfVal('ibu_suku', '—')} / ${pfVal('ibu_agama', '—')}</span></div>
+              ${pfFieldRow('Pendidikan', 'ibu_pendidikan')}
+              ${pfFieldRow('Pekerjaan', 'ibu_pekerjaan')}
+              <div class="pf-field-row"><span class="pf-label">Alamat Jl.</span><span>:</span><span class="pf-val">${pfVal('ibu_jl')} No. ${pfVal('ibu_no', '…')} RT/RW ${pfVal('ibu_rt', '…')}/${pfVal('ibu_rw', '…')}</span></div>
+              <div class="pf-field-row"><span class="pf-label">Kel. / Kec.</span><span>:</span><span class="pf-val">${pfVal('ibu_kel', '—')} / ${pfVal('ibu_kec', '—')}</span></div>
+              <div class="pf-field-row"><span class="pf-label">Kab./Kota</span><span>:</span><span class="pf-val">${pfVal('ibu_kab')} (${pfVal('ibu_kodepos', '…')})</span></div>
+              <div class="pf-field-row"><span class="pf-label">No. Telp / HP</span><span>:</span><span class="pf-val">${pfVal('ibu_telp', '—')} / ${pfVal('ibu_hp', '—')}</span></div>
+              ${pfFieldRow('Email', 'ibu_email')}
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 11px; color: #2D4F45; margin-bottom: 4px; text-transform: uppercase;">Identitas Suami</div>
+              ${pfFieldRow('Nama Suami', 'suami_nama')}
+              ${pfFieldRow('Tanggal Lahir', 'suami_tglLahir')}
+              ${pfFieldRow('Umur', 'suami_umur')}
+              <div class="pf-field-row"><span class="pf-label">Suku / Agama</span><span>:</span><span class="pf-val">${pfVal('suami_suku', '—')} / ${pfVal('suami_agama', '—')}</span></div>
+              ${pfFieldRow('Pendidikan', 'suami_pendidikan')}
+              ${pfFieldRow('Pekerjaan', 'suami_pekerjaan')}
+              <div class="pf-field-row"><span class="pf-label">Alamat Jl.</span><span>:</span><span class="pf-val">${pfVal('suami_jl')} No. ${pfVal('suami_no', '…')} RT/RW ${pfVal('suami_rt', '…')}/${pfVal('suami_rw', '…')}</span></div>
+              <div class="pf-field-row"><span class="pf-label">Kel. / Kec.</span><span>:</span><span class="pf-val">${pfVal('suami_kel', '—')} / ${pfVal('suami_kec', '—')}</span></div>
+              <div class="pf-field-row"><span class="pf-label">Kab./Kota</span><span>:</span><span class="pf-val">${pfVal('suami_kab')} (${pfVal('suami_kodepos', '…')})</span></div>
+              <div class="pf-field-row"><span class="pf-label">No. Telp / HP</span><span>:</span><span class="pf-val">${pfVal('suami_telp', '—')} / ${pfVal('suami_hp', '—')}</span></div>
+              ${pfFieldRow('Email', 'suami_email')}
+            </div>
+          </div>
+          <div style="border-top: 1px dashed #D9CFC7; padding: 6px 12px; font-size: 11.5px; background: #FFFCFA;">
+            <strong>Jarak rumah ibu ke fasilitas kesehatan terdekat:</strong>
+            <span style="border-bottom: 1px dotted #8C8079; padding: 0 8px; font-weight: 600;">${pfVal('jarak_km', '…')}</span> km atau
+            <span style="border-bottom: 1px dotted #8C8079; padding: 0 8px; font-weight: 600;">${pfVal('jarak_jam', '…')}</span> jam
+            <span style="border-bottom: 1px dotted #8C8079; padding: 0 8px; font-weight: 600;">${pfVal('jarak_menit', '…')}</span> menit.
+          </div>
+        </div>
+
+        <!-- Rencana Persalinan -->
+        <div class="pf-section">
+          <div class="pf-header">Rencana Persalinan &amp; Dukungan</div>
+          <div class="pf-body space-y-2.5">
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Saya ingin melahirkan di:</div>
+              ${pfCheckList('tempatLahir', FORM_GROUPS.step2[0].options, 3)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Saya ingin bersalin ditolong oleh:</div>
+              ${pfCheckList('penolong', FORM_GROUPS.step2[1].options, 3)}
+              ${f.penolong_nama ? `<div style="font-size:11px; margin-top:2px;">Nama penolong: <strong>${escapeHtml(f.penolong_nama)}</strong></div>` : ''}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Cara menghubungi penolong persalinan:</div>
+              ${pfCheckList('caraHubungi', FORM_GROUPS.step2[2].options, 2)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Transportasi ke tempat persalinan:</div>
+              ${pfCheckList('transportasi', FORM_GROUPS.step2[3].options, 2)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Pendamping persalinan:</div>
+              ${pfCheckList('pendamping', FORM_GROUPS.step2[4].options, 3)}
+              ${f.pendamping_lain ? `<div style="font-size:11px; margin-top:2px;">Lain-lain: <strong>${escapeHtml(f.pendamping_lain)}</strong></div>` : ''}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Biaya persalinan:</div>
+              ${pfCheckList('biaya', FORM_GROUPS.step2[5].options, 1)}
+              ${(f.biaya_bulan || f.biaya_kali || f.biaya_jaminan || f.biaya_lain) ? `<div style="font-size:11px; margin-top:2px;">Detail: Dicicil ${pfVal('biaya_bulan', '…')} bln (${pfVal('biaya_kali', '…')}x), jaminan: ${pfVal('biaya_jaminan', '—')} ${f.biaya_lain ? '• Lain-lain: ' + escapeHtml(f.biaya_lain) : ''}</div>` : ''}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Yang menjaga keluarga saat saya melahirkan (Jumlah anak: ${pfVal('jumlah_anak', '…')} orang):</div>
+              ${pfCheckList('penjaga', FORM_GROUPS.step2[6].options, 3)}
+              ${f.penjaga_lain ? `<div style="font-size:11px; margin-top:2px;">Lain-lain: <strong>${escapeHtml(f.penjaga_lain)}</strong></div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Tas Persiapan -->
+        <div class="pf-section">
+          <div class="pf-header pf-header-blush">Persiapan Persalinan &amp; Pascasalin (Dokumen &amp; Tas Persiapan)</div>
+          <div class="pf-body space-y-2.5">
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Dokumen:</div>
+              ${pfCheckList('bidanNaniDokumen', FORM_GROUPS.step3[0].options, 3)}
+            </div>
+            <div style="border-top: 1px dashed #E8D6CE; padding-top: 6px;">
+              <div style="font-weight: 700; margin-bottom: 3px;">Tas Ibu:</div>
+              ${pfCheckList('tasIbu', FORM_GROUPS.step3[1].options, 3)}
+              ${f.tasIbu_lain ? `<div style="font-size:11px; margin-top:2px;">Lain-lain: <strong>${escapeHtml(f.tasIbu_lain)}</strong></div>` : ''}
+            </div>
+            <div style="border-top: 1px dashed #E8D6CE; padding-top: 6px;">
+              <div style="font-weight: 700; margin-bottom: 3px;">Tas Bayi:</div>
+              ${pfCheckList('tasBayi', FORM_GROUPS.step3[2].options, 3)}
+              ${f.tasBayi_lain ? `<div style="font-size:11px; margin-top:2px;">Lain-lain: <strong>${escapeHtml(f.tasBayi_lain)}</strong></div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Fasilitas, Perizinan, Intervensi, Alat, Posisi, Pain Relief -->
+        <div class="pf-section">
+          <div class="pf-header">Suasana, Perizinan, Posisi &amp; Manajemen Nyeri</div>
+          <div class="pf-body space-y-2.5">
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Fasilitas selama persalinan:</div>
+              ${pfCheckList('fasilitas', FORM_GROUPS.step4[0].options, 2)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Perizinan dan prosedur di tempat bersalin:</div>
+              ${pfCheckList('perizinan', FORM_GROUPS.step4[1].options, 1)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Intervensi:</div>
+              ${pfCheckList('intervensi', FORM_GROUPS.step4[2].options, 1)}
+            </div>
+            <div class="pf-grid-2">
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Alat persalinan (jika tersedia):</div>
+                ${pfCheckList('alatTersedia', FORM_GROUPS.step4[3].options, 1)}
+              </div>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Perlengkapan pribadi yang dibawa sendiri:</div>
+                ${pfCheckList('alatBawa', FORM_GROUPS.step4[4].options, 2)}
+                ${f.alatBawa_lain ? `<div style="font-size:11px;">Lain-lain: <strong>${escapeHtml(f.alatBawa_lain)}</strong></div>` : ''}
+              </div>
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Posisi persalinan:</div>
+              ${pfCheckList('posisi', FORM_GROUPS.step4[5].options, 3)}
+            </div>
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Cara meredakan nyeri:</div>
+              ${pfCheckList('painRelief', FORM_GROUPS.step4[6].options, 3)}
+              ${f.painRelief_lain ? `<div style="font-size:11px; margin-top:2px;">Lain-lain: <strong>${escapeHtml(f.painRelief_lain)}</strong></div>` : ''}
+              <div style="font-weight: 700; margin: 5px 0 3px;">Jika diperlukan obat penghilang nyeri (indikasi medis):</div>
+              ${pfCheckList('obatNyeri', FORM_GROUPS.step4[7].options, 2)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Kelahiran Vaginal & Darah Tali Pusat -->
+        <div class="pf-section">
+          <div class="pf-header">Kelahiran Vaginal &amp; Darah Tali Pusat</div>
+          <div class="pf-body space-y-2.5">
+            <div class="pf-grid-2">
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Selama persalinan, saya ingin:</div>
+                ${pfCheckList('vaginalSelama', FORM_GROUPS.step5[0].options, 1)}
+              </div>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Setelah persalinan, saya memilih:</div>
+                ${pfCheckList('vaginalSetelah', FORM_GROUPS.step5[1].options, 1)}
+              </div>
+            </div>
+            <div style="border-top: 1px dashed #C9DDD6; padding-top: 5px;">
+              <div style="font-weight: 700; margin-bottom: 3px;">Rencana tali pusat bayi:</div>
+              ${pfCheckList('darahTaliPusat', FORM_GROUPS.step5[2].options, 3)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Kegawatdaruratan -->
+        <div class="pf-section">
+          <div class="pf-header pf-header-blush">Kegawatdaruratan</div>
+          <div class="pf-body space-y-2.5">
+            <div class="pf-grid-2">
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Pembuat keputusan utama:</div>
+                ${pfCheckList('keputusanUtama', FORM_GROUPS.step6[0].options, 2)}
+                <div style="font-size:11px; margin-top:3px;">Cara menghubungi: <strong>${pfVal('keputusanUtama_cara', '…')}</strong> • HP: <strong>${pfVal('keputusanUtama_hp', '…')}</strong></div>
+              </div>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Pembuat keputusan cadangan:</div>
+                ${pfCheckList('keputusanCadangan', FORM_GROUPS.step6[1].options, 2)}
+                <div style="font-size:11px; margin-top:3px;">Cara menghubungi: <strong>${pfVal('keputusanCadangan_cara', '…')}</strong> • HP: <strong>${pfVal('keputusanCadangan_hp', '…')}</strong></div>
+              </div>
+            </div>
+            <div class="pf-grid-2" style="border-top: 1px dashed #E8D6CE; padding-top: 5px;">
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Apabila harus dirujuk ke:</div>
+                ${pfCheckList('rujukan', FORM_GROUPS.step6[2].options, 1)}
+                <div style="font-size:11px; margin-top:2px;">RB: <strong>${pfVal('rujukan_rb', '—')}</strong> • RS: <strong>${pfVal('rujukan_rs', '—')}</strong></div>
+              </div>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 3px;">Apabila memerlukan darah, pendonor:</div>
+                ${pfCheckList('donor', FORM_GROUPS.step6[3].options, 2)}
+                <div style="font-size:11px; margin-top:2px;">Telp pendonor: <strong>${pfVal('donor_hp', '…')}</strong> ${f.donor_lain ? '• ' + escapeHtml(f.donor_lain) : ''}</div>
+              </div>
+            </div>
+            <div style="border-top: 1px dashed #E8D6CE; padding-top: 5px;">
+              <div style="font-weight: 700; margin-bottom: 3px;">Cara membayarkan biaya kegawatdaruratan:</div>
+              ${pfCheckList('biayaDarurat', FORM_GROUPS.step6[4].options, 2)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Postpartum & Pemberian Makan Bayi -->
+        <div class="pf-section">
+          <div class="pf-header">Postpartum &amp; Pemberian Makan Bayi</div>
+          <div class="pf-body space-y-2.5">
+            <div>
+              <div style="font-weight: 700; margin-bottom: 3px;">Setelah melahirkan saya memilih:</div>
+              ${pfCheckList('postpartum', FORM_GROUPS.step7[0].options, 1)}
+            </div>
+            <div style="border-top: 1px dashed #C9DDD6; padding-top: 5px;">
+              <div style="font-weight: 700; margin-bottom: 3px;">Pemberian makan bayi:</div>
+              ${pfCheckList('pemberianMakan', FORM_GROUPS.step7[1].options, 3)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Signature Block -->
+        <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: center; font-size: 11px; break-inside: avoid;">
+          <div>
+            <div style="color:#5C524D;">Yang Merencanakan (Ibu)</div>
+            <div style="height: 46px; border-bottom: 1px solid #9E928B; margin: 0 10px 4px;"></div>
+            <div style="font-weight: 700;">${pfVal('ibu_nama', '( ............................ )')}</div>
+          </div>
+          <div>
+            <div style="color:#5C524D;">Suami / Pendamping</div>
+            <div style="height: 46px; border-bottom: 1px solid #9E928B; margin: 0 10px 4px;"></div>
+            <div style="font-weight: 700;">${pfVal('suami_nama', '( ............................ )')}</div>
+          </div>
+          <div>
+            <div style="color:#5C524D;">Bidan / Tenaga Kesehatan</div>
+            <div style="height: 46px; border-bottom: 1px solid #9E928B; margin: 0 10px 4px;"></div>
+            <div style="font-weight: 700;">${pfVal('bidanPengkaji', '( ............................ )')}</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 11px; color: #5E8B7E; font-weight: 700; letter-spacing: 0.04em;">
+          — o0 Terimakasih telah mengisi 0o —
+        </div>
+      `;
+      document.getElementById('print-sheet-container').innerHTML = html;
+    }
+
+    // ==================== SAMPLE DATA ====================
+    function fillSampleData() {
+      state.fields = {
+        tempatPelayanan: 'PMB Harapan Bunda',
+        tanggalPengkajian: 'Senin, 21 Desember 2026',
+        pukulPengkajian: '09:30',
+        bidanPengkaji: 'Bd. Siti Rahmawati, S.Tr.Keb',
+        yangMerencanakan: 'Ibu & Suami',
+        pendampingNama: 'Rizky Pratama',
+        ibu_nama: 'Aulia Putri',
+        ibu_tglLahir: '1999-05-14',
+        ibu_umur: '27 tahun',
+        ibu_suku: 'Sunda',
+        ibu_agama: 'Islam',
+        ibu_pendidikan: 'S1',
+        ibu_pekerjaan: 'Desainer Grafis',
+        ibu_jl: 'Jl. Melati Indah',
+        ibu_no: '12',
+        ibu_rt: '03',
+        ibu_rw: '05',
+        ibu_kel: 'Cibadak',
+        ibu_kec: 'Astanaanyar',
+        ibu_kab: 'Kota Bandung',
+        ibu_kodepos: '40241',
+        ibu_telp: '-',
+        ibu_hp: '0812-3456-7890',
+        ibu_email: 'aulia.putri@email.com',
+        suami_nama: 'Rizky Pratama',
+        suami_tglLahir: '1997-08-22',
+        suami_umur: '29 tahun',
+        suami_suku: 'Sunda',
+        suami_agama: 'Islam',
+        suami_pendidikan: 'S1',
+        suami_pekerjaan: 'Karyawan Swasta',
+        suami_jl: 'Jl. Melati Indah',
+        suami_no: '12',
+        suami_rt: '03',
+        suami_rw: '05',
+        suami_kel: 'Cibadak',
+        suami_kec: 'Astanaanyar',
+        suami_kab: 'Kota Bandung',
+        suami_kodepos: '40241',
+        suami_telp: '-',
+        suami_hp: '0813-9876-5432',
+        suami_email: 'rizky.p@email.com',
+        jarak_km: '3',
+        jarak_jam: '0',
+        jarak_menit: '15',
+        penolong_nama: 'Bd. Siti Rahmawati',
+        jumlah_anak: '0',
+        keputusanUtama_cara: 'Telepon / Dampingi langsung',
+        keputusanUtama_hp: '0813-9876-5432',
+        keputusanCadangan_cara: 'Telepon',
+        keputusanCadangan_hp: '0811-2233-4455',
+        rujukan_rs: 'RSIA Limijati Bandung',
+        donor_hp: '0813-9876-5432'
+      };
+      state.checks = {
+        tempatLahir: ['Praktik Mandiri Bidan (PMB).', 'Klinik Pratama.'],
+        penolong: ['Bidan.'],
+        caraHubungi: ['Menelpon.', 'Datang langsung ke tempat pelayanan kesehatan.'],
+        transportasi: ['Mobil pribadi.'],
+        pendamping: ['Suami.'],
+        biaya: ['Menggunakan jaminan kesehatan nasional (BPJS).', 'Dikumpulkan dari sebelum lahir dengan tabulin.'],
+        penjaga: ['Orang tua/mertua.'],
+        bidanNaniDokumen: ['Fotocopy KTP Suami Istri (1).', 'Fotocopy BPJS Kesehatan (1).', 'Fotocopy Buku Nikah (1).', 'Fotocopy Kartu Keluarga (1).'],
+        tasIbu: ['Baju kemeja / atasan kancing depan (1).', 'Kain / samping sarung (2).', 'Samping panjang (2).', 'Celana dalam (2).', 'Pembalut / pampers dewasa (3).', 'Pakaian ganti / baju ganti pulang (1).', 'Handuk pribadi.', 'Sabun & alat mandi.', 'Sikat gigi.', 'Pasta gigi.'],
+        tasBayi: ['Baju bayi panjang & pendek (3).', 'Popok bayi / popok kain (5).', 'Bedong / pernel (5).', 'Selimut bayi.', 'Topi bayi.', 'Sarung tangan dan kaki bayi.', 'Handuk pribadi & waslap.', 'Tisu basah & kering.', 'Sabun bayi.', 'Minyak kayu putih/minyak telon.', 'Pampers.'],
+        fasilitas: ['Mendengarkan musik.', 'Lampu diredupkan.', 'Mengambil foto.'],
+        perizinan: ['Ditemani pendamping sepanjang proses persalinan.', 'Boleh makan dan minum jika lapar atau haus.', 'Boleh berjalan santai di sekitar ruang bersalin.'],
+        intervensi: ['Persalinan normal alami tanpa tindakan tambahan (kecuali diperlukan medis).'],
+        alatTersedia: ['Tempat duduk dengan sandaran.'],
+        alatBawa: ['Foto keluarga / pribadi.'],
+        posisi: ['Setengah berbaring atau setengah duduk.', 'Miring.', 'Apa yang saya rasakan nyaman saat itu.'],
+        painRelief: ['Pengaturan pernafasan.', 'Kompres hangat atau dingin.', 'Pijat lembut.', 'Hypnobirthing (relaksasi pikiran & napas).'],
+        vaginalSelama: ['Ruangan setenang mungkin.', 'Persalinan tanpa episiotomi.'],
+        vaginalSetelah: ['Inisiasi menyusu dini.', 'Memeluk bayi segera setelah lahir.', 'Pemotongan tali pusat menunggu tali pusat berhenti berdenyut.', 'Rawat gabung dengan bayi saya.'],
+        darahTaliPusat: ['Tidak ada rencana khusus.'],
+        keputusanUtama: ['Suami.'],
+        keputusanCadangan: ['Orang tua/mertua.'],
+        rujukan: ['Rumah Sakit, sebutkan namanya...'],
+        donor: ['Suami.', 'Keluarga.'],
+        biayaDarurat: ['Menggunakan jaminan kesehatan nasional (BPJS).'],
+        postpartum: ['Setiap prosedur asuhan bayi baru lahir dengan sepengetahuan dan persetujuan saya.', 'Rawat gabung bersama bayi saya.', 'Bayi saya dirawat gabung bersama saya 1 x 24 jam.'],
+        pemberianMakan: ['Memberikan ASI eksklusif.']
+      };
+      syncStaticInputs();
+      renderGroupCards();
+      renderPrintSheet();
+      saveState();
+      showToast('Contoh data terisi — silakan cek tab PDF!');
+    }
+
+    // ==================== ADMIN MONITORING & EXCEL EXPORT ====================
+    const SUBMISSIONS_KEY = 'ebirthplan_submissions_v1';
+    const ADMIN_PIN_KEY = 'ebirthplan_admin_pin_v2';
+
+    function getAdminPin() {
+      try { return localStorage.getItem(ADMIN_PIN_KEY) || '625810'; } catch (e) { return '625810'; }
+    }
+    function setAdminPin(pin) {
+      try { localStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
+    }
+    function loadSubmissions() {
+      try {
+        const raw = localStorage.getItem(SUBMISSIONS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+    function saveSubmissions(list) {
+      try { localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function calcBagPercent() {
+      const ibuCore = FORM_GROUPS.step3[1].options.filter(o => !o.startsWith('Lain-lain'));
+      const bayiCore = FORM_GROUPS.step3[2].options.filter(o => !o.startsWith('Lain-lain'));
+      const ibuDone = ibuCore.filter(o => isChecked('tasIbu', o)).length;
+      const bayiDone = bayiCore.filter(o => isChecked('tasBayi', o)).length;
+      return Math.round(((ibuDone + bayiDone) / (ibuCore.length + bayiCore.length)) * 100);
+    }
+
+    function saveCurrentSubmission() {
+      if (!String(state.fields.ibu_nama || '').trim()) {
+        showToast('Mohon isi Nama Ibu terlebih dahulu di Tahap 1');
+        return;
+      }
+      const list = loadSubmissions();
+      const now = new Date();
+      const entry = {
+        id: 'sub_' + now.getTime(),
+        savedAt: now.toLocaleString('id-ID'),
+        bagPct: calcBagPercent(),
+        fields: JSON.parse(JSON.stringify(state.fields)),
+        checks: JSON.parse(JSON.stringify(state.checks))
+      };
+      list.unshift(entry);
+      saveSubmissions(list);
+      showToast('Data berhasil disimpan ke Rekap!');
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-table-body');
+      const countEl = document.getElementById('admin-sub-count');
+      const q = String(document.getElementById('admin-search').value || '').toLowerCase().trim();
+      const all = loadSubmissions();
+      const filtered = all.filter(item => {
+        if (!q) return true;
+        const hay = `${item.fields.ibu_nama || ''} ${item.fields.suami_nama || ''} ${item.fields.tempatPelayanan || ''} ${(item.checks.tempatLahir || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      const totalChecks = Object.values(state.checks).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      const totalFields = Object.values(state.fields).filter(v => String(v || '').trim().length > 0).length;
+      const hasDraft = totalChecks > 0 || totalFields > 0;
+      const draftMatches = !q || `${state.fields.ibu_nama || ''} ${state.fields.suami_nama || ''} ${state.fields.tempatPelayanan || ''} ${(state.checks.tempatLahir || []).join(' ')}`.toLowerCase().includes(q);
+
+      countEl.textContent = `${all.length} selesai${hasDraft ? ' • 1 sedang mengisi' : ''} (browser ini)`;
+
+      const draftRow = (hasDraft && draftMatches) ? (() => {
+        const tempat = (state.checks.tempatLahir || []).join(', ') || state.fields.tempatPelayanan || '—';
+        const nama = state.fields.ibu_nama || 'Belum isi nama';
+        return `<tr class="bg-amber-50/70 hover:bg-amber-50">
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[10px]">● Sedang Mengisi (Tahap ${(state.currentStep || 0) + 1}/7)</span></td>
+          <td class="py-2.5 px-3 text-cocoa-500 whitespace-nowrap">${escapeHtml(state.lastUpdated || 'Baru saja')}</td>
+          <td class="py-2.5 px-3 font-bold text-cocoa-800">${escapeHtml(nama)}</td>
+          <td class="py-2.5 px-3 text-cocoa-700">${escapeHtml(state.fields.suami_nama || '—')}</td>
+          <td class="py-2.5 px-3 text-cocoa-700 whitespace-nowrap">${escapeHtml(state.fields.ibu_hp || '—')}</td>
+          <td class="py-2.5 px-3 text-cocoa-700">${escapeHtml(tempat)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">${calcBagPercent()}%</span></td>
+          <td class="py-2.5 px-3 text-right text-[10px] text-cocoa-400 font-semibold">Draf aktif</td>
+        </tr>`;
+      })() : '';
+
+      const doneRows = filtered.map(item => {
+        const tempat = (item.checks.tempatLahir || []).join(', ') || item.fields.tempatPelayanan || '—';
+        return `<tr class="hover:bg-cream/50">
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-bold text-[10px]">✓ Selesai</span></td>
+          <td class="py-2.5 px-3 text-cocoa-500 whitespace-nowrap">${escapeHtml(item.savedAt)}</td>
+          <td class="py-2.5 px-3 font-bold text-cocoa-800">${escapeHtml(item.fields.ibu_nama || '—')}</td>
+          <td class="py-2.5 px-3 text-cocoa-700">${escapeHtml(item.fields.suami_nama || '—')}</td>
+          <td class="py-2.5 px-3 text-cocoa-700 whitespace-nowrap">${escapeHtml(item.fields.ibu_hp || '—')}</td>
+          <td class="py-2.5 px-3 text-cocoa-700">${escapeHtml(tempat)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-bold">${item.bagPct}%</span></td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" data-del-sub="${item.id}" class="text-rose-500 hover:underline font-semibold">Hapus</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      if (!draftRow && !doneRows) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-cocoa-400">Belum ada ibu yang mulai mengisi atau menyimpan form.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = draftRow + doneRows;
+      tbody.querySelectorAll('[data-del-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = loadSubmissions().filter(x => x.id !== btn.dataset.delSub);
+          saveSubmissions(next);
+          renderAdminTable();
+          showToast('1 data dihapus');
+        });
+      });
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportSubmissionsExcel() {
+      const list = loadSubmissions().map(it => ({ ...it, status: 'Selesai' }));
+      const totalChecks = Object.values(state.checks).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      const totalFields = Object.values(state.fields).filter(v => String(v || '').trim().length > 0).length;
+      if (totalChecks > 0 || totalFields > 0) {
+        list.unshift({
+          status: `Sedang Mengisi (Tahap ${(state.currentStep || 0) + 1}/7)`,
+          savedAt: state.lastUpdated || new Date().toLocaleString('id-ID'),
+          bagPct: calcBagPercent(),
+          fields: state.fields,
+          checks: state.checks
+        });
+      }
+      if (!list.length) {
+        showToast('Belum ada data untuk diunduh');
+        return;
+      }
+      const headers = [
+        'Status', 'Waktu Simpan', 'Nama Ibu', 'Tgl Lahir Ibu', 'Umur Ibu', 'No HP Ibu',
+        'Nama Suami', 'Tgl Lahir Suami', 'Umur Suami', 'No HP Suami',
+        'Tempat Pelayanan', 'Bidan Pengkaji', 'Jarak Faskes (km)',
+        'Tempat Melahirkan', 'Penolong', 'Transportasi', 'Pendamping', 'Biaya',
+        'Kesiapan Tas (%)', 'Dokumen', 'Tas Ibu', 'Tas Bayi',
+        'Posisi Persalinan', 'Pain Relief', 'Rencana Tali Pusat Bayi',
+        'Pembuat Keputusan Utama', 'HP Keputusan Utama', 'RS/RB Rujukan',
+        'Postpartum', 'Pemberian Makan Bayi'
+      ];
+      const rows = list.map(it => {
+        const f = it.fields || {};
+        const c = it.checks || {};
+        return [
+          it.status || 'Selesai', it.savedAt, f.ibu_nama, f.ibu_tglLahir, f.ibu_umur, f.ibu_hp,
+          f.suami_nama, f.suami_tglLahir, f.suami_umur, f.suami_hp,
+          f.tempatPelayanan, f.bidanPengkaji, f.jarak_km,
+          (c.tempatLahir || []).join('; '), (c.penolong || []).join('; '), (c.transportasi || []).join('; '), (c.pendamping || []).join('; '), (c.biaya || []).join('; '),
+          it.bagPct, (c.bidanNaniDokumen || []).join('; '), (c.tasIbu || []).join('; '), (c.tasBayi || []).join('; '),
+          (c.posisi || []).join('; '), (c.painRelief || []).join('; '), (c.darahTaliPusat || []).join('; '),
+          (c.keputusanUtama || []).join('; '), f.keputusanUtama_hp, f.rujukan_rs || f.rujukan_rb || '',
+          (c.postpartum || []).join('; '), (c.pemberianMakan || []).join('; ')
+        ].map(csvCell).join(',');
+      });
+      const csv = '\uFEFF' + headers.map(csvCell).join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_BirthPlan_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File Excel (.csv) berhasil diunduh!');
+    }
+
+    // ==================== AFFIRMATIONS & BREATHING GUIDE ====================
+    function renderAffirmationUI() {
+      const idx = Math.abs(state.affIndex || 0) % AFFIRMATIONS.length;
+      const text = AFFIRMATIONS[idx];
+      const el = document.getElementById('aff-quote-home');
+      if (el) el.textContent = `“${text}”`;
+
+      const isFav = state.favAffs.includes(text);
+      const favBtn = document.getElementById('btn-aff-fav');
+      const favLbl = document.getElementById('btn-aff-fav-label');
+      if (favBtn && favLbl) {
+        favLbl.textContent = isFav ? 'Tersimpan' : 'Simpan';
+        favBtn.classList.toggle('bg-blush-100', isFav);
+        favBtn.classList.toggle('text-blush-500', isFav);
+        favBtn.classList.toggle('border-blush-300', isFav);
+      }
+
+      const cnt = document.getElementById('aff-fav-count');
+      if (cnt) {
+        if (state.favAffs.length > 0) {
+          cnt.classList.remove('hidden');
+          cnt.textContent = `${state.favAffs.length} favorit`;
+        } else {
+          cnt.classList.add('hidden');
+        }
+      }
+    }
+
+    let breathTimer = null;
+    let breathRunning = false;
+    function stopBreathing() {
+      breathRunning = false;
+      if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; }
+      const circle = document.getElementById('breath-circle');
+      const txt = document.getElementById('breath-phase-text');
+      const lbl = document.getElementById('btn-breath-label');
+      if (circle) circle.className = 'breath-circle w-20 h-20 rounded-full bg-sage-100 border-2 border-sage-400/50 flex items-center justify-center shadow-inner';
+      if (txt) txt.textContent = 'Siap?';
+      if (lbl) lbl.textContent = 'Mulai Latihan';
+    }
+
+    function runBreathCycle() {
+      if (!breathRunning) return;
+      const circle = document.getElementById('breath-circle');
+      const txt = document.getElementById('breath-phase-text');
+      if (!circle || !txt) return;
+      // Inhale 4s
+      circle.className = 'breath-circle breath-inhale w-20 h-20 rounded-full border-2 border-sage-500/60 flex items-center justify-center shadow-inner';
+      txt.textContent = 'Tarik…';
+      breathTimer = setTimeout(() => {
+        if (!breathRunning) return;
+        // Hold 2s
+        circle.className = 'breath-circle breath-hold w-20 h-20 rounded-full border-2 border-blush-400/60 flex items-center justify-center shadow-inner';
+        txt.textContent = 'Tahan…';
+        breathTimer = setTimeout(() => {
+          if (!breathRunning) return;
+          // Exhale 6s
+          circle.className = 'breath-circle breath-exhale w-20 h-20 rounded-full border-2 border-sage-400/40 flex items-center justify-center shadow-inner';
+          circle.style.transitionDuration = '5.5s';
+          txt.textContent = 'Hembus…';
+          breathTimer = setTimeout(() => {
+            circle.style.transitionDuration = '4s';
+            runBreathCycle();
+          }, 5500);
+        }, 2000);
+      }, 4000);
+    }
+
+    // ==================== INIT & EVENT LISTENERS ====================
+    function init() {
+      // Static nav buttons
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+      document.querySelectorAll('[data-jump-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchView('form');
+          goToStep(Number(btn.dataset.jumpStep));
+        });
+      });
+
+      // Step 1 static inputs
+      document.querySelectorAll('#view-form [data-step="0"] [data-field]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          state.fields[inp.dataset.field] = inp.value;
+          saveState();
+        });
+      });
+
+      // Copy address Ibu -> Suami
+      document.getElementById('btn-copy-address').addEventListener('click', () => {
+        ['jl', 'no', 'rt', 'rw', 'kel', 'kec', 'kab', 'kodepos', 'telp'].forEach(k => {
+          state.fields['suami_' + k] = state.fields['ibu_' + k] || '';
+        });
+        syncStaticInputs();
+        saveState();
+        showToast('Alamat suami disamakan dengan alamat ibu');
+      });
+
+      // Step Prev / Next
+      document.getElementById('btn-prev-step').addEventListener('click', () => goToStep(state.currentStep - 1));
+      document.getElementById('btn-next-step').addEventListener('click', () => {
+        if (state.currentStep === STEP_META.length - 1) {
+          switchView('preview');
+        } else {
+          goToStep(state.currentStep + 1);
+        }
+      });
+
+      // Edu filter buttons
+      document.querySelectorAll('[data-edu-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentEduFilter = btn.dataset.eduFilter;
+          document.querySelectorAll('.edu-filter-btn').forEach(b => {
+            const act = b === btn;
+            b.classList.toggle('bg-sage-500', act);
+            b.classList.toggle('text-white', act);
+            b.classList.toggle('shadow-sm', act);
+            b.classList.toggle('bg-white', !act);
+            b.classList.toggle('border', !act);
+            b.classList.toggle('border-sand', !act);
+            b.classList.toggle('text-cocoa-600', !act);
+          });
+          renderEduList();
+        });
+      });
+
+      // Companion Edu modal triggers inside Form
+      document.querySelectorAll('[data-edu-modal]').forEach(btn => {
+        btn.addEventListener('click', () => openEduModal(btn.dataset.eduModal));
+      });
+      document.getElementById('btn-close-edu-modal').addEventListener('click', closeEduModal);
+      document.getElementById('edu-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'edu-modal') closeEduModal();
+      });
+
+      // Sample fill & Reset modal
+      document.getElementById('btn-fill-sample').addEventListener('click', fillSampleData);
+      document.getElementById('btn-open-reset').addEventListener('click', () => {
+        const m = document.getElementById('reset-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        const m = document.getElementById('reset-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state = createEmptyState();
+        syncStaticInputs();
+        renderGroupCards();
+        renderPrintSheet();
+        goToStep(0);
+        const m = document.getElementById('reset-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        showToast('Semua isian telah dikosongkan');
+      });
+
+      // Save submission to Admin Rekap
+      document.getElementById('btn-save-submission').addEventListener('click', saveCurrentSubmission);
+
+      // Admin PIN & Dashboard listeners
+      const adminPinModal = document.getElementById('admin-pin-modal');
+      const adminDashModal = document.getElementById('admin-dashboard-modal');
+      document.getElementById('btn-open-admin').addEventListener('click', () => {
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pin-error').classList.add('hidden');
+        adminPinModal.classList.remove('hidden');
+        adminPinModal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-admin-pin').addEventListener('click', () => {
+        adminPinModal.classList.add('hidden');
+        adminPinModal.classList.remove('flex');
+      });
+      document.getElementById('btn-submit-admin-pin').addEventListener('click', () => {
+        const entered = document.getElementById('admin-pin-input').value.trim();
+        if (entered === getAdminPin()) {
+          adminPinModal.classList.add('hidden');
+          adminPinModal.classList.remove('flex');
+          renderAdminTable();
+          adminDashModal.classList.remove('hidden');
+          adminDashModal.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        } else {
+          document.getElementById('admin-pin-error').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btn-close-admin').addEventListener('click', () => {
+        adminDashModal.classList.add('hidden');
+        adminDashModal.classList.remove('flex');
+      });
+      document.getElementById('admin-search').addEventListener('input', renderAdminTable);
+      document.getElementById('btn-export-excel').addEventListener('click', exportSubmissionsExcel);
+      document.getElementById('btn-save-new-pin').addEventListener('click', () => {
+        const np = document.getElementById('admin-new-pin').value.trim();
+        if (np.length < 4) {
+          showToast('PIN minimal 4 karakter');
+          return;
+        }
+        setAdminPin(np);
+        document.getElementById('admin-new-pin').value = '';
+        showToast('PIN Admin berhasil diperbarui');
+      });
+
+      // Print button
+      document.getElementById('btn-print-pdf').addEventListener('click', () => {
+        renderPrintSheet();
+        window.print();
+      });
+
+      // Affirmation buttons
+      const nextAffBtn = document.getElementById('btn-aff-next');
+      if (nextAffBtn) {
+        nextAffBtn.addEventListener('click', () => {
+          const el = document.getElementById('aff-quote-home');
+          if (el) el.classList.add('switching');
+          setTimeout(() => {
+            state.affIndex = ((state.affIndex || 0) + 1) % AFFIRMATIONS.length;
+            saveState();
+            renderAffirmationUI();
+            if (el) el.classList.remove('switching');
+          }, 220);
+        });
+      }
+      const favAffBtn = document.getElementById('btn-aff-fav');
+      if (favAffBtn) {
+        favAffBtn.addEventListener('click', () => {
+          const text = AFFIRMATIONS[Math.abs(state.affIndex || 0) % AFFIRMATIONS.length];
+          const i = state.favAffs.indexOf(text);
+          if (i >= 0) { state.favAffs.splice(i, 1); showToast('Dihapus dari favorit'); }
+          else { state.favAffs.push(text); showToast('Disimpan ke afirmasi favorit ♥'); }
+          saveState();
+          renderAffirmationUI();
+        });
+      }
+      // (Afirmasi only shown on Beranda)
+
+      // Breathing guide toggle
+      const breathBtn = document.getElementById('btn-breath-toggle');
+      if (breathBtn) {
+        breathBtn.addEventListener('click', () => {
+          if (breathRunning) {
+            stopBreathing();
+          } else {
+            breathRunning = true;
+            document.getElementById('btn-breath-label').textContent = 'Berhenti';
+            runBreathCycle();
+          }
+        });
+      }
+
+      // Initial renders
+      syncStaticInputs();
+      renderAffirmationUI();
+      renderGroupCards();
+      renderEduList();
+      renderStepperPills();
+      goToStep(state.currentStep);
+      switchView('home');
+      updateProgressUI();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
